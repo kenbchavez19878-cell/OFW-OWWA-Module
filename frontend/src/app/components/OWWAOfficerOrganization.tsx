@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import {
   Search, Edit, Plus, X, Eye,
@@ -27,7 +27,7 @@ interface OWWAOfficer {
 }
 
 const EMPTY_FORM = {
-  fullName: "", email: "", officePhone: "", mobilePhone: "",
+  firstName: "", lastName: "", email: "", officePhone: "", mobilePhone: "",
   role: "", specialty: "", assignedRegion: "", assignedProvince: "",
   assignedCity: "", officeAddress: "", startDate: "", employmentStatus: "", notes: "",
 };
@@ -51,7 +51,6 @@ const REGION_LABEL: Record<string, string> = {
 const STATUS_LABEL: Record<string, string> = {
   permanent: "Permanent", contractual: "Contractual", probationary: "Probationary",
 };
-const toSlug = (s: string) => s.toLowerCase().replace(/ñ/g, "n").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const toLabel = (s: string) => s.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -105,8 +104,10 @@ export function OWWAOfficerOrganization() {
     const parts = o.assignedArea.split(",").map(p => p.trim());
     const reverseSpec = Object.fromEntries(Object.entries(SPECIALTY_LABEL).map(([k, v]) => [v.toLowerCase(), k]));
     const reverseRole = Object.fromEntries(Object.entries(ROLE_LABEL).map(([k, v]) => [v.toLowerCase(), k]));
+    const [fName, ...lNameArr] = o.name.split(" ");
+    const lName = lNameArr.join(" ");
     setFormData({
-      fullName: o.name, email: o.email, mobilePhone: o.phone, officePhone: "",
+      firstName: fName || "", lastName: lName || "", email: o.email, mobilePhone: o.phone, officePhone: "",
       role: reverseRole[o.role.toLowerCase()] || "",
       specialty: reverseSpec[o.specialty?.toLowerCase() || ""] || "",
       assignedRegion: getRegionKey(o.assignedArea),
@@ -123,7 +124,8 @@ export function OWWAOfficerOrganization() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fd.fullName.trim())       { toast.error("Full name is required"); return; }
+    if (!fd.firstName.trim())      { toast.error("First name is required"); return; }
+    if (!fd.lastName.trim())       { toast.error("Last name is required"); return; }
     if (!fd.email.trim())          { toast.error("Email is required"); return; }
     if (!fd.role)                  { toast.error("Role is required"); return; }
     if (!fd.assignedRegion)        { toast.error("Assigned region is required"); return; }
@@ -134,7 +136,8 @@ export function OWWAOfficerOrganization() {
     const emailPrefix = fd.email.split("@")[0].replace(/[^a-zA-Z0-9]/g, "").slice(0, 12);
     const payload: Record<string, any> = {
       client_id:              editId || `${emailPrefix}-${Date.now().toString(36)}`,
-      full_name:              fd.fullName.trim(),
+      first_name:             fd.firstName.trim(),
+      last_name:              fd.lastName.trim(),
       role_position:          ROLE_LABEL[fd.role] || toLabel(fd.role),
       specialty_focus_area:   fd.specialty ? (SPECIALTY_LABEL[fd.specialty] || toLabel(fd.specialty)) : "",
       assigned_region:        fd.assignedRegion,
@@ -414,8 +417,11 @@ export function OWWAOfficerOrganization() {
                   <div><p className="text-sm font-semibold text-gray-900">Personal Information</p><p className="text-xs text-gray-500">Officer contact details</p></div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField label="Full Name" required helperText="Full name as on official documents">
-                    <TextInput placeholder="Juan Dela Cruz" value={fd.fullName} onChange={e => setFormData(p => ({ ...p, fullName: e.target.value }))} required />
+                  <FormField label="First Name" required>
+                    <TextInput placeholder="Juan" value={fd.firstName} onChange={e => setFormData(p => ({ ...p, firstName: e.target.value }))} required />
+                  </FormField>
+                  <FormField label="Last Name" required>
+                    <TextInput placeholder="Dela Cruz" value={fd.lastName} onChange={e => setFormData(p => ({ ...p, lastName: e.target.value }))} required />
                   </FormField>
                   <FormField label="Email Address" required>
                     <TextInput type="email" placeholder="officer@owwa.gov.ph" value={fd.email} onChange={e => setFormData(p => ({ ...p, email: e.target.value }))} required />

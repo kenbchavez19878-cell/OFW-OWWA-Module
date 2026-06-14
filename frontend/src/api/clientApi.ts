@@ -80,15 +80,7 @@ export const uploadFiles = async (formData: FormData) => {
 
 // ─── OWWA Officer Profiles ─────────────────────────────────────────────────────
 
-function roleLabelFromApi(r: string): string {
-  return roleLabelMap[r] || r;
-}
-function specialtyLabelFromApi(s: string): string {
-  return specialtyLabelMap[s] || s;
-}
-function regionLabelFromApi(reg: string): string {
-  return regionLabelMap[reg] || reg;
-}
+
 
 const roleLabelMap: Record<string, string> = {
   "Regional Director": "Regional Director",
@@ -162,7 +154,7 @@ function toTitleCase(s: string): string {
 /** Internal: convert a raw DRF response record into the typed display shape. */
 function mapOfficerFromApi(r: any): OWWAOfficerApiRecord {
   const id = r.client_id || "";
-  const displayName = r.full_name?.trim() || id;
+  const displayName = `${r.first_name || ""} ${r.last_name || ""}`.trim() || id;
   const startDate = r.start_date
     ? new Date(r.start_date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })
     : undefined;

@@ -95,13 +95,18 @@ class OFWRegistration(models.Model):
     def __str__(self):
         return f"OFW Profile - {self.client_id}"
 
+    class Meta:
+        verbose_name = "OFW"
+        verbose_name_plural = "OFWs"
+
 
 class OWWAOfficerProfile(models.Model):
     # Core Identification
     client_id = models.CharField(max_length=50, unique=True, primary_key=True)
 
     # Personal Information
-    full_name      = models.CharField(max_length=200, default="")
+    first_name     = models.CharField(max_length=100, default="")
+    last_name      = models.CharField(max_length=100, default="")
     email          = models.EmailField(blank=True, default="")
     office_phone   = models.CharField(max_length=20, blank=True, default="")
     mobile_phone   = models.CharField(max_length=20, blank=True, default="")
@@ -227,6 +232,10 @@ class OWWAOfficerProfile(models.Model):
 
     def __str__(self):
         return f"Officer Profile - {self.role_position} ({self.client_id})"
+
+    class Meta:
+        verbose_name = "OWWA Officer"
+        verbose_name_plural = "OWWA Officers"
 
 
 class UserSettings(models.Model):

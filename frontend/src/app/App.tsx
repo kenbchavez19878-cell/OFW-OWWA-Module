@@ -4,10 +4,9 @@ import { DashboardLayout } from "./components/DashboardLayout";
 import { Toaster } from "./components/ui/sonner";
 
 export default function App() {
-  // Restore session from localStorage so a page refresh doesn't log the user out
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
     const token = localStorage.getItem("access");
-    const role  = localStorage.getItem("userRole");
+    const role = localStorage.getItem("userRole");
     return !!token && !!role;
   });
 

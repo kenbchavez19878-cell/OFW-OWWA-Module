@@ -36,53 +36,79 @@ APP-DEV-Application/
 
 ---
 
-## Backend setup
+## 1. Database Setup (PostgreSQL)
 
-```bash
-cd backend
-
-# Create and activate virtual environment
-python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # macOS / Linux
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure database
-# Edit mswd_backend/settings.py → DATABASES → PASSWORD
-
-# Apply migrations
-python manage.py migrate
-
-# Create admin user
-python manage.py createsuperuser
-
-# Start server
-python manage.py runserver 0.0.0.0:8000
-```
-
-Backend available at:
-- API: http://localhost:8000/api/
-- Admin: http://localhost:8000/admin/
+1. Open **pgAdmin** or your PostgreSQL command line.
+2. Create a new database named `mswd_db`.
+3. Take note of your PostgreSQL username (default is usually `postgres`) and password (e.g., `admin`).
+   - *Troubleshooting:* If you encounter a `FATAL: password authentication failed` error later, you can bypass the password by editing `C:\Program Files\PostgreSQL\<version>\data\pg_hba.conf`. Change `scram-sha-256` or `md5` to `trust` for local connections (127.0.0.1 and ::1) and restart the PostgreSQL Windows Service.
 
 ---
 
-## Frontend setup
+## 2. Backend Setup (Django)
 
-```bash
+Open a terminal (e.g., PowerShell or Command Prompt) and navigate to the backend folder:
+```powershell
+cd backend
+```
+
+**Step 1: Create and activate a virtual environment**
+```powershell
+python -m venv venv
+
+# On Windows (PowerShell):
+.\venv\Scripts\activate
+
+# On macOS/Linux:
+# source venv/bin/activate
+```
+
+**Step 2: Install dependencies**
+```powershell
+pip install -r requirements.txt
+```
+
+**Step 3: Configure Database Credentials**
+Open `backend/mswd_backend/settings.py` and scroll down to `DATABASES`. Ensure the `NAME` is `mswd_db`, and update the `USER` and `PASSWORD` to match your local PostgreSQL setup.
+
+**Step 4: Run Migrations**
+```powershell
+python manage.py makemigrations
+python manage.py migrate
+```
+
+**Step 5: Create an Admin User (Optional but recommended)**
+```powershell
+python manage.py createsuperuser
+```
+
+**Step 6: Start the Server**
+```powershell
+python manage.py runserver
+```
+The backend API will be running at: `http://localhost:8000/api/`
+The Django Admin panel will be at: `http://localhost:8000/admin/`
+
+---
+
+## 3. Frontend Setup (React)
+
+Open a **new, separate terminal** and navigate to the frontend folder:
+```powershell
 cd frontend
+```
 
-# Install dependencies
+**Step 1: Install dependencies**
+```powershell
 npm install
+```
 
-# Start dev server
+**Step 2: Start the development server**
+```powershell
 npm run dev
 ```
 
-Frontend available at: http://localhost:5173
-
----
+The frontend application will be running at: `http://localhost:5173`
 
 ## Tech stack
 
